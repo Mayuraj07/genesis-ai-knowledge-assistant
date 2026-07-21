@@ -1,0 +1,544 @@
+# GENESIS LNS KNOWLEDGE BASE
+
+==================================================
+SECTION 1 - GENESIS OVERVIEW
+==================================================
+
+GENESIS is Citi's enterprise strategic data warehouse.
+
+GENESIS receives data from multiple upstream Product Processor (PP) systems and enriches the data before publishing it to downstream consumers.
+
+Main responsibilities:
+
+- Load source data.
+- Perform enrichment.
+- Apply business mappings.
+- Publish curated data to downstream consumers.
+- Maintain historical contract information.
+- Support regulatory and management reporting.
+
+Primary Product Types:
+
+- LNS (Corporate Loans)
+- DEP (Deposits)
+- POS (Positions)
+
+Common Downstream Consumers:
+
+- GLRS
+- UAL
+- DMART
+- Regulatory Reporting
+- Treasury Reporting
+
+==================================================
+SECTION 2 - FEED IDS
+==================================================
+
+Sample LNS Feed IDs
+
+WS-PP-SYNTH-001-LNS-G-US-000
+Wholesale
+PP
+Corporate Loans
+Global
+USA
+
+WS-PP-SYNTH-002-LNS-L-BR-000
+Wholesale
+PP
+Corporate Loans
+LATAM
+Brazil
+
+Sample DEP Feed IDs
+
+WS-PP-SYNTH-003-DEP-A-HK-000
+
+Wholesale
+PP
+Deposits
+APAC
+Hong Kong
+
+WS-PP-SYNTH-004-DEP-E-GB-000
+
+Wholesale
+PP
+Deposits
+EMEA
+United Kingdom
+
+==================================================
+SECTION 3 - STUB RECORDS
+==================================================
+
+Definition
+
+Stub Records are auto-generated placeholder records created in GENESIS.
+
+Stub records are created when
+
+- SGL (Sub General Ledger / Full Suite) sends balance information.
+- The corresponding Product Processor has NOT sent indicative (dimensional) information.
+
+GENESIS therefore creates a placeholder record using default values.
+
+Characteristics
+
+Feed ID begins with
+
+WS-SGL-
+
+Enrich Flag
+
+Always Y
+
+Arrangement Description
+
+Stubs for missing arrangement
+
+LNS Identification
+
+FIN_MKT_POSN_TYP_ID identifies stub records.
+
+DEP Identification
+
+ARRG_DESC or DESC contains
+
+Stubs for missing arrangement
+
+Attribute Behaviour
+
+Mandatory attributes
+
+Mandatory attributes are populated even on Stub records.
+
+Example
+
+RATE_VARIABLT_TYP
+
+Optional attributes
+
+Optional attributes remain NULL if Product Processor has not provided them.
+
+Example
+
+IB_ACCT_FLAG
+
+MHUB
+
+MHUB Template controls default attribute population.
+
+Investigation Steps
+
+Step 1
+
+Confirm record is Stub.
+
+Query
+
+SELECT FEED_ID,
+ARRG_DESC,
+ENRICH_FLAG
+FROM DMART..DEP_ID
+WHERE FEED_ID LIKE 'WS-SGL-%';
+
+Step 2
+
+Check MHUB Template.
+
+SELECT *
+FROM OPSMART..MHUB_TEMPLATE
+WHERE PRODUCT_TYPE='DEP';
+
+Step 3
+
+Confirm whether NULL is expected.
+
+If NULL is expected
+
+No action.
+
+If value should exist
+
+MHUB Template update required.
+
+Team Ownership
+
+DI Team investigates.
+
+Genesis Maintenance Team maintains templates.
+
+Product Team approves template changes.
+
+==================================================
+SECTION 4 - CONSM_FLAG
+==================================================
+
+Definition
+
+CONSM_FLAG (Consumption Flag) determines whether a contract is published to downstream consumers.
+
+Possible Values
+
+Y
+
+Contract flows downstream.
+
+N
+
+Contract remains in GENESIS but is intentionally excluded.
+
+Reasons for CONSM_FLAG = N
+
+1 Product Team intentionally excluded.
+
+2 Migration pending approval.
+
+3 Temporary Data Quality hold.
+
+4 Feed configuration excludes contract.
+
+Investigation Query
+
+SELECT
+CONTRACT_ID,
+FEED_ID,
+CONSM_FLAG,
+COB_DT
+FROM DMART..LNS_CB;
+
+Changing N to Y
+
+Not performed by DI Team.
+
+Requires
+
+Product Team approval.
+
+Genesis Maintenance Team execution.
+
+Team Ownership
+
+DI investigates.
+
+Genesis Maintenance executes.
+
+Product Team approves.
+
+==================================================
+SECTION 5 - GLRS INVESTIGATION
+==================================================
+
+GLRS
+
+GL Reporting System
+
+Treasury
+
+Most impacted downstream consumer.
+
+Investigation Workflow
+
+Step 1
+
+Receive incident.
+
+Do not start until GLRS team provides sample data.
+
+Step 2
+
+Check UAL.
+
+Confirm reported issue exists in UAL subscription.
+
+If not present
+
+Issue is not GENESIS related.
+
+Step 3
+
+Check timing.
+
+Confirm DMART completed before subscription execution.
+
+Step 4
+
+Check DMART.
+
+Validate
+
+Contract
+
+Balance
+
+COB Date
+
+Enrich Flag
+
+Step 5
+
+Compare GLRS with DMART.
+
+If DMART correct
+
+Subscription issue.
+
+If DMART incorrect
+
+GENESIS enrichment or source issue.
+
+Step 6
+
+Perform RCA.
+
+Provide Root Cause.
+
+Identify impacted layer.
+
+Recommend resolution.
+
+Retail GLRS
+
+Retail GLRS subscriptions use Big Data.
+
+Retail issues routed through RRTS.
+
+Team Ownership
+
+DI Team
+
+RRTS Team
+
+ETL Team
+
+Subscription Team
+
+==================================================
+SECTION 6 - TIME SERIES
+==================================================
+
+Scenario
+
+Product Processor stops sending a contract.
+
+Behaviour
+
+GENESIS enters Time Series mode.
+
+Characteristics
+
+Zero balances maintained.
+
+PP_DROP_DT populated.
+
+Historical records retained.
+
+Contract remains available for historical reporting.
+
+Used for trend calculations.
+
+Identification Query
+
+SELECT
+CONTRACT_ID,
+COB_DT,
+PP_DROP_DT,
+BALANCE_AMT,
+ENRICH_FLAG
+FROM DMART..LNS_CB;
+
+Investigation
+
+Verify last PP date.
+
+Verify zero balance.
+
+Verify PP_DROP_DT.
+
+Confirm contract belongs to Time Series.
+
+==================================================
+SECTION 7 - ENRICH FLAG
+==================================================
+
+Definition
+
+Enrich Flag indicates whether enrichment has completed.
+
+Values
+
+Y
+
+Enrichment completed successfully.
+
+N
+
+Record still at source level.
+
+Investigation
+
+Enrich Flag Y
+
+Check downstream.
+
+Enrich Flag N
+
+Check Product Processor source.
+
+Check reference mappings.
+
+Check ETL execution.
+
+==================================================
+SECTION 8 - MHUB
+==================================================
+
+MHUB Template controls default attribute population inside GENESIS.
+
+MHUB determines
+
+Default values.
+
+Mandatory attributes.
+
+Optional attributes.
+
+Product specific mappings.
+
+MHUB changes require
+
+Genesis Maintenance Team.
+
+Product Team approval.
+
+==================================================
+SECTION 9 - TEAM OWNERSHIP
+==================================================
+
+DI Team
+
+Root Cause Analysis
+
+Data Investigation
+
+Validation
+
+Genesis Maintenance Team
+
+Reference Data
+
+MHUB
+
+Configuration
+
+Operational Updates
+
+ETL Team
+
+Reference Mapping
+
+Enrichment
+
+Feed Processing
+
+Product Team
+
+Business Approval
+
+Consumption Decisions
+
+Configuration Approval
+
+GLRS Team
+
+Incident Creation
+
+Sample Data
+
+Treasury Reporting
+
+==================================================
+SECTION 10 - FREQUENT QUESTIONS
+==================================================
+
+Q
+
+What is GENESIS?
+
+A
+
+Enterprise strategic warehouse.
+
+Q
+
+What is Stub Record?
+
+A
+
+Auto-generated placeholder record.
+
+Q
+
+What is CONSM_FLAG?
+
+A
+
+Consumption indicator.
+
+Q
+
+What is GLRS?
+
+A
+
+Treasury reporting consumer.
+
+Q
+
+What is Time Series?
+
+A
+
+Historical contract maintained after Product Processor stops sending data.
+
+Q
+
+What is MHUB?
+
+A
+
+Template controlling default attribute population.
+
+Q
+
+What is Enrich Flag?
+
+A
+
+Indicator showing enrichment completion.
+
+Q
+
+Who owns MHUB?
+
+A
+
+Genesis Maintenance Team.
+
+Q
+
+Who investigates production issues?
+
+A
+
+DI Team.
+
+Q
+
+Who approves consumption changes?
+
+A
+
+Product Team.

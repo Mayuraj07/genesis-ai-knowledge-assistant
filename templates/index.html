@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>GENESIS AI Knowledge Assistant</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+
+        <h1>GENESIS AI Knowledge Assistant</h1>
+
+        <p>
+            Enterprise Knowledge Assistant for Loans & Deposits (LNS)
+        </p>
+
+    </div>
+
+    <div class="chat-box">
+
+        <label class="label" for="question">
+            Ask a Question
+        </label>
+
+        <div class="examples">
+
+            <strong>Try asking:</strong>
+
+            <ul>
+
+                <li>What is PP Feed?</li>
+
+                <li>Explain Stub Records.</li>
+
+                <li>How is GLRS investigated?</li>
+
+                <li>What is CONSM_FLAG?</li>
+
+                <li>What is Time Series?</li>
+
+            </ul>
+
+        </div>
+
+        <input
+            id="question"
+            type="text"
+            placeholder="Ask about PP Feed, Stub Records, GLRS, CONSM_FLAG..."
+            autocomplete="off">
+
+        <button
+            id="askBtn"
+            onclick="askQuestion()">
+
+            Ask GENESIS
+
+        </button>
+
+    </div>
+
+    <div class="response-card">
+
+        <div class="response-title">
+
+            🤖 AI Response
+
+        </div>
+
+        <div id="answer">
+
+            Welcome! Ask any question related to the GENESIS knowledge base.
+
+        </div>
+
+    </div>
+
+    <div class="footer">
+
+        <hr>
+
+        <p>
+
+            Powered by <strong>RAG</strong> •
+            <strong>ChromaDB</strong> •
+            <strong>Ollama</strong> •
+            <strong>Llama 3</strong>
+
+        </p>
+
+    </div>
+
+</div>
+
+<!-- Markdown Renderer -->
+
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+
+</body>
+
+</html>
